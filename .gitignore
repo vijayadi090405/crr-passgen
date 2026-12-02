@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Uploaded / generated user data
+uploads/*
+!uploads/.gitkeep
+*.wav
+*.mp3
+*.m4a
+*.opus
+*.mp4
+*.pdf
+*.docx
+
+# Model caches
+.cache/
+models/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
