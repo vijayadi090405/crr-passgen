@@ -1,174 +1,127 @@
 <div align="center">
 
-# CRR PassGen
+# 🔐 CRR PassGen
 
-**A research prototype for generating memorable password candidates from a user's own contextual information.**
+**An NLP research prototype that turns your own documents, voice notes and videos into memorable password candidates, and shows how quickly those candidates could be brute-forced.**
 
-![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
-![Flask](https://img.shields.io/badge/Flask-000000?logo=flask&logoColor=white)
-![NLP](https://img.shields.io/badge/NLP-SpaCy%20%7C%20GPT--2-blueviolet)
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3.1-000000?style=flat-square&logo=flask&logoColor=white)
+![Whisper](https://img.shields.io/badge/OpenAI-Whisper-412991?style=flat-square&logo=openai&logoColor=white)
+![spaCy](https://img.shields.io/badge/spaCy-NER-09A3D5?style=flat-square&logo=spacy&logoColor=white)
+![Hugging Face](https://img.shields.io/badge/🤗-GPT--2-FFD21E?style=flat-square)
 
-[Setup](#getting-started) · [How it works](#how-it-works) · [Live Demo](#demo)
+### [🌐 Live demo](https://crr-passgen.onrender.com/) · [Run locally](#-run-locally) · [How it works](#-how-it-works)
+
+<img width="900" alt="CRR PassGen interface" src="https://github.com/user-attachments/assets/9154611c-f240-4957-8851-d8e58aab8025" />
 
 </div>
 
-## Overview
+---
 
-CRR PassGen explores whether personal context can help people create password candidates that are easier for them to remember. A user supplies an audio, video, or supported document file; the application extracts text, identifies contextual entities, and generates candidate strings based on selected words and combinations.
+## 💡 The idea
 
-The project combines speech transcription, document parsing, named-entity extraction, a language-model component, and a Flask web interface.
+Strong random passwords are hard to remember, and memorable ones are easy to guess. CRR PassGen tests a middle ground. It pulls **names, dates, places and organisations** out of content you provide, lets you choose which terms matter, and combines them into candidate strings. It then estimates how long a brute-force attack would take.
 
-## Features
+> [!WARNING]
+> This is an **academic experiment**, not a password manager. Passwords built from personal facts can be guessed in targeted attacks. Use a password manager for real accounts, and don't upload sensitive files to the public demo.
 
-- Upload workflow for audio, video, PDF, and DOCX inputs as supported by the application.
-- Audio transcription using OpenAI Whisper (Tiny model).
-- PDF and DOCX text extraction.
-- Entity extraction using spaCy (`en_core_web_sm`) and GPT-2-based processing.
-- Candidate password generation from extracted personal-context terms.
-- A basic brute-force-position/time estimate in the prototype.
-- Periodic cleanup of files in the upload directory.
+## ✨ Features
 
-## Technology stack
+- 📄 **Document input:** extract text from PDF and DOCX
+- 🎙️ **Audio and video input** *(full version)*: transcription with OpenAI Whisper; video audio is extracted with pydub + FFmpeg
+- 🧠 **Entity extraction:** spaCy NER combined with GPT-2-based processing *(full version)*, or lightweight heuristics *(hosted demo)*
+- ✅ **Pick your terms:** review the extracted names, dates and keywords before generating
+- 🔑 **Candidate generation:** `Word` + `symbol` + `Word` + `3 digits`, built with Python's `secrets` module
+- ⏳ **Crack-time estimate:** keyspace size at an illustrative 1 billion guesses per second
 
-- Python and Flask
-- OpenAI Whisper (`tiny`)
-- spaCy (`en_core_web_sm`)
-- Hugging Face Transformers / GPT-2
-- PyTorch
-- pdfplumber and python-docx
-- pydub and FFmpeg
+## 🧭 Two versions in one repo
 
-## Repository structure
+| | **Hosted demo** (`app.py`) | **Full ML version** (`app_full_local.py`) |
+|---|---|---|
+| Inputs | PDF, DOCX (8 MB limit) | PDF, DOCX, audio, video |
+| Entity extraction | Regex heuristics | spaCy `en_core_web_sm` + GPT-2 |
+| Transcription | – | Whisper `tiny` |
+| Dependencies | `requirements.txt` (4 packages) | `requirements-local.txt` (PyTorch, Whisper, Transformers…) |
+| Runs on | Render free tier | Your machine (needs a few GB of disk for models) |
 
-```text
-crr-passgen/
-├── app.py
-├── requirements.txt
-├── templates/
-│   └── index.html
-├── static/
-│   └── style.css
-├── uploads/              # Runtime-only; never commit uploaded files
-├── docs/
-│   └── screenshots/
-├── README.md
-└── .gitignore
-```
+## 🚀 Run locally
 
-## Getting started
-
-### Prerequisites
-
-- Python 3.10 or a compatible version supported by the installed PyTorch/Whisper packages.
-- FFmpeg installed and available on your system PATH for audio/video decoding.
-- Internet access on first run to download the Whisper and GPT-2 model files and the spaCy language model.
-- Sufficient memory and disk space for the ML dependencies and model weights.
-
-### 1. Clone the repository
+### Option A: lightweight demo (about 1 minute)
 
 ```bash
 git clone https://github.com/vijayadi090405/crr-passgen.git
 cd crr-passgen
-```
 
-### 2. Create and activate a virtual environment
-
-Windows PowerShell:
-
-```powershell
 python -m venv .venv
-.venv\Scripts\Activate.ps1
-```
+# Windows:      .venv\Scripts\activate
+# macOS/Linux:  source .venv/bin/activate
 
-macOS/Linux:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### 3. Install dependencies
-
-```bash
-python -m pip install --upgrade pip
 pip install -r requirements.txt
+python app.py
+```
+
+Open **http://127.0.0.1:5000**.
+
+### Option B: full ML version (audio, video, NER)
+
+**Prerequisites:** Python 3.10–3.11 and **[FFmpeg](https://ffmpeg.org/download.html)** on your `PATH` (check with `ffmpeg -version`).
+
+```bash
+# inside the activated virtual environment
+pip install -r requirements-local.txt
 python -m spacy download en_core_web_sm
+python app_full_local.py
 ```
 
-If installation fails, check the PyTorch and Whisper compatibility for your Python version and operating system. FFmpeg is a separate system dependency and is not installed by `pip install`.
+Open **http://127.0.0.1:5000**. The first launch downloads the Whisper and GPT-2 weights, so give it a few minutes. Uploaded files are saved to `uploads/`, which is cleared automatically every minute.
 
-### 4. Run the application
+<details>
+<summary><b>Troubleshooting</b></summary>
 
-```bash
-python app.py
+- **`torch` fails to install:** use Python 3.10 or 3.11 and follow the selector at [pytorch.org](https://pytorch.org/get-started/locally/) to install a CPU build first.
+- **`FileNotFoundError: ffmpeg`:** FFmpeg isn't on your `PATH`. Install it and restart the terminal.
+- **`Can't find model 'en_core_web_sm'`:** run `python -m spacy download en_core_web_sm` again inside the venv.
+
+</details>
+
+## ⚙️ How it works
+
+```mermaid
+flowchart LR
+    U[Upload] --> T{File type}
+    T -- PDF / DOCX --> X[Text extraction]
+    T -- Audio --> W[Whisper transcription]
+    T -- Video --> F[FFmpeg → WAV] --> W
+    W --> X
+    X --> N[spaCy NER + GPT-2]
+    N --> S[User selects terms]
+    S --> G[Candidate generator]
+    G --> A[Crack-time estimate]
 ```
 
-Open `http://127.0.0.1:5000` in your browser.
+## 📁 Project structure
 
-## How it works
-
-1. The user uploads a supported file through the Flask interface.
-2. Audio is transcribed with Whisper; PDF/DOCX content is extracted with the corresponding parser. Video processing extracts its audio track before transcription.
-3. spaCy identifies entities such as people, dates, locations, and organisations. The GPT-2 component is also used in the entity-processing pipeline.
-4. The extracted terms are combined into candidate strings.
-5. The application displays the candidates and a prototype brute-force estimate.
-
-## Security and limitations
-
-**This is an experimental academic prototype, not a password manager or a production-grade password generator.** The current candidate-generation logic uses words from personal information. Personal facts can often be discovered or guessed by people who know the user, and predictable transformations of those facts can be vulnerable to targeted guessing. The displayed brute-force estimate is a simplified model and must not be interpreted as a real-world security guarantee.
-
-Do not use generated candidates to protect important accounts. Do not upload real resumes, private recordings, identity documents, or other sensitive information to a public demo. For a future security-focused version, use a cryptographically secure random generator, avoid deriving secrets from public personal facts, evaluate candidates with established password-strength methods, and make file retention/deletion behaviour explicit and testable.
-
-Other implementation notes:
-
-- Model loading at application startup can make the first launch slow and memory-intensive.
-- The current dependency list is unpinned and should be converted to a tested, reproducible lock/pinned requirements file before deployment.
-- Test upload validation, file-size limits, cleanup behaviour, and error handling before exposing the service publicly.
-
-## Demo
-
-- **Live demo:**
-
-https://crr-passgen.onrender.com/
-- **Screenshots:**
-<img width="1147" height="828" alt="image" src="https://github.com/user-attachments/assets/9154611c-f240-4957-8851-d8e58aab8025" />
-
-## Disclaimer
-
-This project is intended for learning and research. It does not guarantee password strength or account security. Users should use a reputable password manager and randomly generated unique passwords for real accounts.
-
-
-# CRR PassGen — Hosted Demo
-
-A lightweight hosted demonstration of the original CRR PassGen project. It keeps the Flask + HTML/CSS interface and supports PDF/DOCX text extraction, heuristic entity suggestions, candidate generation, and an illustrative password analysis.
-
-## Hosted demo limitations
-
-- The hosted version does **not** run Whisper, GPT-2, or spaCy. It uses lightweight rule-based suggestions instead.
-- Hosted uploads are temporary and deleted after processing. Do not upload sensitive documents.
-- The password candidates are derived from personal context and are **not recommended for real accounts**. Personal facts can make passwords easier to guess. Use a reputable password manager to generate unique random passwords for real accounts.
-- The crack-time display is a simplified illustration, not a security audit or guarantee.
-
-## Run locally (hosted-demo mode)
-
-```bash
-python -m venv .venv
-# Windows: .venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-python app.py
+```text
+crr-passgen/
+├── app.py                  # hosted demo (Flask, heuristics)
+├── app_full_local.py       # full ML pipeline (Whisper, spaCy, GPT-2)
+├── requirements.txt        # hosted demo dependencies
+├── requirements-local.txt  # full version dependencies
+├── Procfile · runtime.txt  # Render deployment
+├── templates/index.html    # UI
+└── static/style.css
 ```
 
-Open http://127.0.0.1:5000.
+## ☁️ Deploy your own (Render, free)
 
-## Run the original ML/audio-video version locally
+| Setting | Value |
+|---|---|
+| Build command | `pip install -r requirements.txt` |
+| Start command | `gunicorn app:app --workers 1 --threads 4 --timeout 120` |
 
-The original source is preserved as `app_full_local.py`, with its original dependencies in `requirements-local.txt`. The original entry point expects Whisper, spaCy's `en_core_web_sm` model, GPT-2, PyTorch and FFmpeg. To use it, install those dependencies and run `python app_full_local.py` after reviewing/configuring the original code. This legacy version is preserved separately and is not used by the hosted deployment.
+Free instances sleep after inactivity, so the first request can take about a minute.
 
-## Deploy on Render (free)
+## 🔭 What I learned / next steps
 
-- Build command: `pip install -r requirements.txt`
-- Start command: `gunicorn app:app --workers 1 --threads 4 --timeout 120`
-- Select the **Free** web service plan.
-
-Free services sleep after inactivity and have an ephemeral filesystem. This demo stores no persistent user data.
+- The crack-time number only measures keyspace. Real attackers use dictionaries of personal facts, which is exactly why this approach is weak. The next step is to score candidates with [zxcvbn](https://github.com/dropbox/zxcvbn) for an honest strength estimate.
+- Pin exact versions in `requirements-local.txt` for reproducible installs.
