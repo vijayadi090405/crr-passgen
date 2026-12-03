@@ -127,10 +127,11 @@ Other implementation notes:
 
 ## Demo
 
+- **Live demo:**
+
+https://crr-passgen.onrender.com/
 - **Screenshots:**
 <img width="1147" height="828" alt="image" src="https://github.com/user-attachments/assets/9154611c-f240-4957-8851-d8e58aab8025" />
-- **Live demo:** 
-https://crr-passgen.onrender.com/
 
 ## Disclaimer
 
