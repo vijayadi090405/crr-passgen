@@ -255,15 +255,15 @@
 <body>
   <main id="app-container" role="main" aria-label="Password Generator">
     <h1>CRR PassGen</h1>
-    <p class="subtitle">Upload audio, video, or document files to extract text and generate strong, personalized passwords securely.</p>
+    <p class="subtitle">Hosted demo: upload a PDF or DOCX, review suggested context, and generate memorable candidate strings. Audio/video processing remains available in the original local version.</p>
+    <p class="subtitle"><strong>Demo note:</strong> Suggestions are heuristic, and passwords based on personal information are not suitable for real accounts. Do not upload sensitive documents.</p>
 
     <section aria-label="File upload options" class="tiles" role="list">
-      <div role="listitem"><button class="tile" type="button" id="btn-video" aria-pressed="false">Video Upload</button></div>
-      <div role="listitem"><button class="tile" type="button" id="btn-audio" aria-pressed="false">Audio Upload</button></div>
-      <div role="listitem"><button class="tile" type="button" id="btn-document" aria-pressed="false">CV Upload</button></div>
+      <div role="listitem"><button class="tile" type="button" id="btn-document" aria-pressed="false">PDF / DOCX Upload</button></div>
     </section>
+    <p class="subtitle">For audio/video transcription, run the preserved original local version using <code>app_full_local.py</code>.</p>
 
-    <input type="file" id="fileInput" style="display:none" aria-label="File input" />
+    <input type="file" id="fileInput" accept=".pdf,.docx" style="display:none" aria-label="PDF or DOCX file input" />
 
     <textarea id="output" placeholder="Extracted text will appear here..." aria-label="Extracted text output"></textarea>
 
@@ -290,8 +290,6 @@
       const infoTilesContainer = document.getElementById("infoTiles");
       const passwordsList = document.getElementById("passwords");
       const tileButtons = {
-        video: document.getElementById("btn-video"),
-        audio: document.getElementById("btn-audio"),
         document: document.getElementById("btn-document"),
       };
 

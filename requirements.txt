@@ -1,9 +1,4 @@
-Flask
-whisper
-openai-whisper
-pydub
-python-docx
-pdfplumber
-transformers
-torch
-spacy
+Flask==3.1.1
+gunicorn==23.0.0
+pypdf==5.9.0
+python-docx==1.2.0

@@ -1,0 +1,8 @@
+Flask
+openai-whisper
+pydub
+python-docx
+pdfplumber
+transformers
+torch
+spacy
